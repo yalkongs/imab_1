@@ -17,7 +17,6 @@ import ProductDetailCard from './ProductDetailCard.jsx'
 import ProductPitchCard from './ProductPitchCard.jsx'
 import CreditCardPitchCard from './CreditCardPitchCard.jsx'
 import PartnerCardCtaCard from './PartnerCardCtaCard.jsx'
-import CardDesignPickerCard from './CardDesignPickerCard.jsx'
 
 export default function Message({ msg, sessionId, onTransferDone, onQuickAction, onClearScope, onGuiContextChange, voiceMode, onStartEnrollment, promoIds }) {
   // 이체 확인 카드
@@ -100,9 +99,6 @@ export default function Message({ msg, sessionId, onTransferDone, onQuickAction,
     }
     if (cardType === 'partner_card_cta') {
       return <PartnerCardCtaCard data={data} onStartEnrollment={onStartEnrollment} />
-    }
-    if (cardType === 'pick_card_design') {
-      return <CardDesignPickerCard onSelect={(design) => onQuickAction(`${design} 디자인으로 신청할게요`)} />
     }
     return null
   }

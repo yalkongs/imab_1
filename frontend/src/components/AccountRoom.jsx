@@ -417,7 +417,6 @@ export default function AccountRoom({
   const [contactCardOpen, setContactCardOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [expandedTxId, setExpandedTxId] = useState(null)
-  const [isTransferSheetOpen, setIsTransferSheetOpen] = useState(false)
 
   // #9, #1, #5: 이체 확인 카드가 활성화되어 있는지 여부
   const hasPendingTransfer = (messages || []).some((m) => m.type === 'transfer_pending')
@@ -929,24 +928,12 @@ export default function AccountRoom({
           transactions={transactions || []}
           onTransferReady={onTransferReady}
           hasPendingTransfer={hasPendingTransfer}
-          isBottomSheet={true}
-          isOpen={isTransferSheetOpen}
-          onClose={() => setIsTransferSheetOpen(false)}
         />
       )}
 
       {/* 채팅 입력창 (대화 탭에서만 표시) */}
       {activeTab === 'chat' && (
         <div className="room-input-bar">
-          {account?.type === 'checking' && (
-            <button
-              className="room-action-btn room-transfer-trigger"
-              onClick={() => setIsTransferSheetOpen(true)}
-              disabled={hasPendingTransfer}
-            >
-              이체
-            </button>
-          )}
           <button
             className={`room-mic-btn${isRecording ? ' recording' : ''}`}
             onClick={toggleRecording}
