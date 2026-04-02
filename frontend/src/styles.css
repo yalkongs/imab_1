@@ -1247,6 +1247,85 @@ input:focus-visible, textarea:focus-visible {
   color: rgba(0, 229, 190, 1);
 }
 
+/* ── 가입(Enrollment) 카드 ── */
+.enrollment-card {
+  padding: 16px;
+  background: linear-gradient(135deg, #1a1c3a 0%, #0f1124 100%);
+  border: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+.enrollment-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.enrollment-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.enrollment-step {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.design-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.design-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.design-preview {
+  width: 100%;
+  aspect-ratio: 1.58 / 1;
+  border-radius: 8px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 2px solid transparent;
+}
+
+.design-chip {
+  position: absolute;
+  top: 25%;
+  left: 15%;
+  width: 20%;
+  height: 25%;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+}
+
+.design-item.selected .design-preview {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 201, 167, 0.3);
+  border-color: var(--accent);
+}
+
+.design-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.design-item.selected .design-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* ── 잔액 카드 ── */
 .balance-hero {
   display: flex;
@@ -4298,6 +4377,53 @@ input:focus-visible, textarea:focus-visible {
   outline: none;
 }
 
+.room-action-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.room-action-btn:active {
+  background: rgba(255,255,255,0.15);
+}
+
+.room-transfer-trigger {
+  background: rgba(0, 201, 167, 0.1);
+  border-color: rgba(0, 201, 167, 0.3);
+  color: var(--accent);
+}
+
+.room-mic-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.room-mic-btn.recording {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #f87171;
+  box-shadow: 0 0 15px rgba(248, 113, 113, 0.3);
+}
+
 .room-send-btn {
   width: 38px;
   height: 38px;
@@ -6320,6 +6446,53 @@ input:focus-visible, textarea:focus-visible {
   background: var(--bg-secondary);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.qtp-panel--bottom-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg-primary);
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  animation: qtp-slide-up 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes qtp-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.qtp-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 99;
+  animation: qtp-fade-in 0.2s ease;
+}
+
+@keyframes qtp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.qtp-close-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--text-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: auto;
 }
 
 /* 헤더 */
@@ -7059,6 +7232,44 @@ input:focus-visible, textarea:focus-visible {
   letter-spacing: 0.03em;
   position: relative;
   top: -1px;
+}
+
+/* 페르소나 뱃지 */
+.persona-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+  letter-spacing: -0.02em;
+}
+
+.living-preview {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.unread-badge--living {
+  background: var(--accent) !important;
+  box-shadow: 0 0 12px var(--accent-dim);
+  animation: unread-pulse 2s infinite ease-in-out;
+}
+
+@keyframes unread-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 8px var(--accent-dim); }
+  50% { transform: scale(1.12); box-shadow: 0 0 16px var(--accent); }
+  100% { transform: scale(1); box-shadow: 0 0 8px var(--accent-dim); }
+}
+
+.account-list-item--has-unread {
+  background: rgba(0, 201, 167, 0.03) !important;
 }
 
 /* ── 파트너 카드 CTA (대화탭 내 카드) ── */

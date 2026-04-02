@@ -276,6 +276,20 @@ export const toolDefinitions = [
     },
   },
   {
+    name: 'pick_card_design',
+    description: '신용카드/체크카드 가입 프로세스 중 카드 디자인 선택 카드를 보여줍니다. 사용자가 카드 가입 의사를 밝히면 호출하세요. "디자인 골라보시겠어요?"와 같은 안내와 함께 사용합니다.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        product_id: {
+          type: 'string',
+          description: '디자인을 선택할 상품 ID. 예: promo_hyundai',
+        },
+      },
+      required: ['product_id'],
+    },
+  },
+  {
     name: 'get_product_detail',
     description: '특정 iM뱅크 금융 상품의 상세 정보를 조회합니다. search_products로 상품 ID를 먼저 확인한 후 사용합니다.',
     input_schema: {
@@ -940,6 +954,16 @@ function handleGetProductDetail({ product_id }) {
   return { found: true, product }
 }
 
+function handlePickCardDesign({ product_id }) {
+  // 실제로는 DB에서 해당 상품의 디자인 목록을 가져오겠지만, 
+  // 여기서는 UI 카드 표시 트리거만 반환합니다.
+  return {
+    success: true,
+    product_id,
+    message: '사용자에게 카드 디자인 선택 화면을 표시했습니다.',
+  }
+}
+
 // ──────────────────────────────────────────────
 // Tool 디스패처
 // ──────────────────────────────────────────────
@@ -959,6 +983,7 @@ export function handleToolCall(name, input, ctx) {
     case 'compare_products':       return handleCompareProducts(input, ctx)
     case 'search_products':        return handleSearchProducts(input)
     case 'get_product_detail':     return handleGetProductDetail(input)
+    case 'pick_card_design':       return handlePickCardDesign(input)
     default:
       return { error: `알 수 없는 tool: ${name}` }
   }

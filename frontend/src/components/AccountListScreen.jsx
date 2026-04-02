@@ -352,8 +352,6 @@ export default function AccountListScreen({
               let animIdx = 0
 
               accounts.forEach((acc, idx) => {
-                if (acc.isPromo && !showPromoRooms) return
-
                 const section = BANKING_TYPES_SET.has(acc.type) ? 'banking' : 'savings'
                 if (section !== lastSection) {
                   lastSection = section
@@ -366,7 +364,7 @@ export default function AccountListScreen({
                 }
 
                 const cfg = TYPE_CONFIG[acc.type] || { color: '#6B7280', label: acc.type }
-                const unread = unreadCounts?.[acc.id] || 0
+                const unread = acc.unreadCount || 0
                 const last = acc.lastTransaction
                 const isPromo = acc.isPromo === true
                 const isPartnerPromo = acc.type === 'partner_promo'
@@ -389,6 +387,7 @@ export default function AccountListScreen({
                       'account-list-item',
                       isPromo ? 'account-list-item--promo' : '',
                       isPartnerPromo ? 'account-list-item--partner-promo' : '',
+                      unread > 0 ? 'account-list-item--has-unread' : '',
                       ['installment_savings', 'term_deposit', 'cma', 'savings'].includes(acc.type) && !acc.isPromo
                         ? `account-item-glow--${acc.type}` : '',
                       isPartnerPromo ? '' : 'list-item-animated',
@@ -423,6 +422,9 @@ export default function AccountListScreen({
                             <span className="partner-special-badge">특판</span>
                           )}
                           {acc.name}
+                          {acc.personaName && (
+                            <span className="persona-badge">{acc.personaName}</span>
+                          )}
                           {['installment_savings', 'term_deposit', 'cma', 'savings'].includes(acc.type) && !acc.isPromo && (
                             <span className="account-pulse-dot" aria-label="이자 발생 중" />
                           )}
@@ -431,7 +433,7 @@ export default function AccountListScreen({
                           )}
                         </span>
                         <span className="account-list-balance">
-                          {acc.isPromo || isPartnerPromo || acc.applicationStatus === 'pending' ? null : (
+                          {isPromo || isPartnerPromo || acc.applicationStatus === 'pending' ? null : (
                             <BalanceDisplay value={acc.balance} animate={true} />
                           )}
                         </span>
@@ -442,6 +444,8 @@ export default function AccountListScreen({
                             <span className="typing-dots inline" aria-label="AI 응답 중">
                               <span /><span /><span />
                             </span>
+                          ) : acc.lastMessage ? (
+                            <span className="living-preview">"{acc.lastMessage}"</span>
                           ) : isPartnerPromo && acc.applicationStatus === 'pending'
                             ? '심사 중 · 영업일 3~5일 소요'
                             : isPartnerPromo
@@ -455,7 +459,7 @@ export default function AccountListScreen({
                             : cfg.label}
                         </span>
                         <span className="account-list-time">
-                          {isTyping ? '방금' : last ? formatDateShort(last.date) : ''}
+                          {isTyping ? '방금' : last ? formatDateShort(last.date) : isPromo ? '진행중' : ''}
                         </span>
                       </div>
                     </div>
@@ -484,7 +488,7 @@ export default function AccountListScreen({
                         {isPartnerPromo && acc.applicationStatus === 'pending'
                           ? <div className="partner-pending-badge">발급 대기</div>
                           : unread > 0
-                            ? <div className="unread-badge">{unread}</div>
+                            ? <div className="unread-badge unread-badge--living">{unread}</div>
                             : null
                         }
                       </div>

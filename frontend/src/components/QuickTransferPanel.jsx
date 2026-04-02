@@ -39,26 +39,36 @@ function calcStats(transactions, contacts) {
   return { freqMap, amountStats }
 }
 
-export default function QuickTransferPanel({ contacts, transactions, onTransferReady, hasPendingTransfer }) {
+export default function QuickTransferPanel({
+  contacts,
+  transactions,
+  onTransferReady,
+  hasPendingTransfer,
+  isBottomSheet = false,
+  isOpen = false,
+  onClose
+}) {
   const [collapsed, setCollapsed] = useState(() => {
+    if (isBottomSheet) return false
     try { return localStorage.getItem(LS_KEY) === 'true' } catch { return false }
   })
   const [activeTab, setActiveTab] = useState(0)
   const [search, setSearch] = useState('')
 
-  // #5 AI 경로로 이체 카드 생성 시 자동 collapse
+  // #5 AI 경로로 이체 카드 생성 시 자동 collapse (인라인 모드일 때만)
   useEffect(() => {
-    if (hasPendingTransfer) {
+    if (hasPendingTransfer && !isBottomSheet) {
       setCollapsed(true)
       try { localStorage.setItem(LS_KEY, 'true') } catch {}
     }
-  }, [hasPendingTransfer])
+  }, [hasPendingTransfer, isBottomSheet])
 
   const { freqMap, amountStats } = useMemo(
     () => calcStats(transactions, contacts),
     [transactions, contacts]
   )
 
+  // ... (생략된 기존 useMemo 로직들 - frequentList, recentList, filteredContacts) ...
   // 자주 탭: 빈도 있는 contacts를 내림차순 정렬, 최대 8명
   const frequentList = useMemo(
     () =>
@@ -100,6 +110,7 @@ export default function QuickTransferPanel({ contacts, transactions, onTransferR
   const previewNames = frequentList.slice(0, 3).map((c) => c.realName)
 
   function toggle() {
+    if (isBottomSheet) return
     const next = !collapsed
     setCollapsed(next)
     try { localStorage.setItem(LS_KEY, String(next)) } catch {}
@@ -115,89 +126,111 @@ export default function QuickTransferPanel({ contacts, transactions, onTransferR
         frequentAmount={stats.frequentAmount ?? null}
         disabled={hasPendingTransfer}
         onTransfer={(amount) => {
-          if (hasPendingTransfer) return  // #1 이중 탭 방지
-          setCollapsed(true)
-          try { localStorage.setItem(LS_KEY, 'true') } catch {}
+          if (hasPendingTransfer) return
+          if (!isBottomSheet) {
+            setCollapsed(true)
+            try { localStorage.setItem(LS_KEY, 'true') } catch {}
+          }
           onTransferReady(contact.id, amount)
+          if (isBottomSheet) onClose?.()
         }}
       />
     )
   }
 
+  if (isBottomSheet && !isOpen) return null
+
   return (
-    <div className="qtp-panel">
-      {/* 헤더 (항상 표시) */}
-      <div className="qtp-header" onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }} role="button" tabIndex={0}>
-        <div className="qtp-header-left">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <polyline points="19 12 12 19 5 12"/>
-            <polyline points="19 5 12 12 5 5"/>
-          </svg>
-          <span className="qtp-header-title">빠른 송금</span>
-        </div>
-        {collapsed && previewNames.length > 0 && (
-          <span className="qtp-preview">
-            {previewNames.join(' · ')}
-            {frequentList.length > 3 && ` +${frequentList.length - 3}명`}
-          </span>
-        )}
-        <svg
-          className={`qtp-chevron${collapsed ? '' : ' qtp-chevron--up'}`}
-          width="13" height="13" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-        >
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </div>
-
-      {/* Expanded 바디 */}
-      {!collapsed && (
-        <div className="qtp-body">
-          {/* 탭 */}
-          <div className="qtp-tabs" role="tablist">
-            {TABS.map((tab, i) => (
-              <button
-                key={tab}
-                role="tab"
-                aria-selected={activeTab === i}
-                className={`qtp-tab${activeTab === i ? ' qtp-tab--active' : ''}`}
-                onClick={() => { setActiveTab(i); setSearch('') }}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          {/* 연락처 탭 검색 */}
-          {activeTab === 2 && (
-            <div className="qtp-search-wrap">
-              <input
-                className="qtp-search"
-                type="text"
-                placeholder="이름으로 검색"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          )}
-
-          {/* 수신자 목록 */}
-          <div className="qtp-list">
-            {listForTab.length === 0 ? (
-              <div className="qtp-empty">
-                {activeTab === 0
-                  ? '아직 이체 내역이 없어요'
-                  : activeTab === 1
-                  ? '최근 이체 내역이 없어요'
-                  : search ? '검색 결과가 없어요' : '연락처가 없어요'}
-              </div>
+    <>
+      {isBottomSheet && (
+        <div className="qtp-backdrop" onClick={onClose} />
+      )}
+      <div className={`qtp-panel ${isBottomSheet ? 'qtp-panel--bottom-sheet' : ''}`}>
+        {/* 헤더 */}
+        <div className="qtp-header" onClick={toggle} role="button" tabIndex={isBottomSheet ? -1 : 0}>
+          <div className="qtp-header-left">
+            {isBottomSheet ? (
+              <span className="qtp-header-title">수신자 선택</span>
             ) : (
-              listForTab.map(renderRow)
+              <>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <polyline points="19 12 12 19 5 12"/>
+                  <polyline points="19 5 12 12 5 5"/>
+                </svg>
+                <span className="qtp-header-title">빠른 송금</span>
+              </>
             )}
           </div>
+          
+          {isBottomSheet ? (
+            <button className="qtp-close-btn" onClick={onClose}>×</button>
+          ) : (
+            <>
+              {collapsed && previewNames.length > 0 && (
+                <span className="qtp-preview">
+                  {previewNames.join(' · ')}
+                  {frequentList.length > 3 && ` +${frequentList.length - 3}명`}
+                </span>
+              )}
+              <svg
+                className={`qtp-chevron${collapsed ? '' : ' qtp-chevron--up'}`}
+                width="13" height="13" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </>
+          )}
         </div>
-      )}
-    </div>
+
+        {/* 바디 */}
+        {(!collapsed || isBottomSheet) && (
+          <div className="qtp-body">
+            {/* 탭 */}
+            <div className="qtp-tabs" role="tablist">
+              {TABS.map((tab, i) => (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={activeTab === i}
+                  className={`qtp-tab${activeTab === i ? ' qtp-tab--active' : ''}`}
+                  onClick={() => { setActiveTab(i); setSearch('') }}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* 연락처 탭 검색 */}
+            {activeTab === 2 && (
+              <div className="qtp-search-wrap">
+                <input
+                  className="qtp-search"
+                  type="text"
+                  placeholder="이름으로 검색"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            )}
+
+            <div className="qtp-list">
+              {listForTab.length === 0 ? (
+                <div className="qtp-empty">
+                  {activeTab === 0
+                    ? '아직 이체 내역이 없어요'
+                    : activeTab === 1
+                    ? '최근 이체 내역이 없어요'
+                    : search ? '검색 결과가 없어요' : '연락처가 없어요'}
+                </div>
+              ) : (
+                listForTab.map(renderRow)
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   )
 }
